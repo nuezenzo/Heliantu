@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar sesión | HelianTu{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h3 class="text-center mb-4 text-success fw-bold">🌿 Iniciar sesión</h3>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Usuario o Email</label>
+                        <input type="text" id="username" name="username" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" id="password" name="password" class="form-control" required>
+                    </div>
+
+                    <button type="submit" class="btn w-100 text-white fw-semibold" style="background-color:#2f8d46;">
+                        Ingresar
+                    </button>
+                </form>
+
+                <p class="text-center mt-3 mb-0">
+                    ¿No tienes cuenta? <a href="{% url 'register' %}" class="text-success fw-semibold">Regístrate aquí</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

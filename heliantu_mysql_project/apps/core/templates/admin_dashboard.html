@@ -1,0 +1,10 @@
+<div class="admin-panel container mt-4 p-3 border rounded shadow-sm bg-white">
+    <h2>Panel de Administración Interno</h2>
+    <p>Bienvenido, {{ request.user.username }}</p>
+
+    <ul>
+        <li><a href="{% url 'listar_especies' %}">Gestionar Especies</a></li>
+        <li><a href="{% url 'listar_usuarios' %}">Gestionar Usuarios</a></li>
+        <!-- Agrega más enlaces según necesidades -->
+    </ul>
+</div>

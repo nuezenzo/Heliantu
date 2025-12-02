@@ -1,0 +1,7 @@
+Django>=4.2
+djangorestframework>=3.14
+mysqlclient>=2.1.1
+requests>=2.31.0
+celery[redis]>=5.4.7
+redis>=4.5.1
+python-dotenv>=1.0

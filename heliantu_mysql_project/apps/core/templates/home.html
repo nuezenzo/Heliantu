@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if is_admin %}
+<div class="text-end mb-3">
+    <a href="{% url 'admin:index' %}" class="btn btn-danger">Panel de Administración</a>
+</div>
+{% endif %}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Agregar Especie Manualmente</h2>
+    <div class="card p-4 shadow-sm mb-4">
+        <form id="addEspecieForm">
+            <input type="text" id="nombre_cientifico" class="form-control mb-2" placeholder="Nombre Científico" required>
+            <input type="text" id="nombre_comun" class="form-control mb-2" placeholder="Nombre Común">
+            <input type="text" id="reino" class="form-control mb-2" placeholder="Reino">
+            <input type="text" id="categoria_ods" class="form-control mb-2" value="Nativa">
+            <textarea id="descripcion" class="form-control mb-2" placeholder="Descripción"></textarea>
+            <input type="text" id="estado_conservacion" class="form-control mb-3" placeholder="Estado de Conservación">
+            <button type="submit" class="btn btn-warning w-100">Agregar Especie</button>
+        </form>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Resultados</h3>
+        <div>
+            <input type="text" id="searchInput" class="form-control d-inline-block" style="width: 250px;" placeholder="Buscar especie...">
+            <button id="searchBtn" class="btn btn-success ms-2">Buscar</button>
+            <button id="syncBtn" class="btn btn-primary ms-2">Sincronizar BD</button>
+        </div>
+    </div>
+
+    <div id="alertBox" class="alert d-none"></div>
+    <div id="results" class="row mt-4"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const resultsContainer = document.getElementById("results");
+    const alertBox = document.getElementById("alertBox");
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const syncBtn = document.getElementById("syncBtn");
+
+    function showAlert(msg, type="success") {
+        alertBox.className = `alert alert-${type}`;
+        alertBox.textContent = msg;
+        alertBox.classList.remove("d-none");
+        setTimeout(() => alertBox.classList.add("d-none"), 4000);
+    }
+
+    function renderSpecies(species) {
+        resultsContainer.innerHTML = "";
+        if (!species.length) {
+            resultsContainer.innerHTML = "<p class='text-muted'>No se encontraron especies.</p>";
+            return;
+        }
+        species.forEach(s => {
+            const card = document.createElement("div");
+            card.className = "col-md-4 mb-4";
+            card.innerHTML = `
+                <div class="card h-100 shadow-sm">
+                    <img src="${s.foto || 'https://via.placeholder.com/400x250?text=Sin+Imagen'}" 
+                         class="card-img-top" alt="${s.nombre_cientifico}">
+                    <div class="card-body">
+                        <h5 class="card-title">${s.nombre_cientifico}</h5>
+                        <p class="card-text text-muted">${s.nombre_comun || "Sin nombre común"}</p>
+                        <p><strong>Reino:</strong> ${s.reino || "Desconocido"}</p>
+                        <p><strong>Estado:</strong> ${s.estado_conservacion || "Desconocido"}</p>
+                    </div>
+                </div>`;
+            resultsContainer.appendChild(card);
+        });
+    }
+
+    async function fetchSpecies(query="Helianthus") {
+        resultsContainer.innerHTML = "<p class='text-muted'>Cargando especies...</p>";
+        try {
+            const res = await fetch(`/taxa/?q=${query}`);
+            const data = await res.json();
+            renderSpecies(data);
+        } catch (err) {
+            showAlert("Error al obtener especies", "danger");
+        }
+    }
+
+    searchBtn.addEventListener("click", () => {
+        const query = searchInput.value.trim() || "Helianthus";
+        fetchSpecies(query);
+    });
+
+    syncBtn.addEventListener("click", async () => {
+        showAlert("Sincronizando con iNaturalist...", "info");
+        const res = await fetch("/sync/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: "Helianthus" }) });
+        const data = await res.json();
+        if (data.created !== undefined) {
+            showAlert(`Se agregaron: ${data.created}, Se omitieron: ${data.skipped}`, "success");
+            fetchSpecies("Helianthus");
+        } else {
+            showAlert("Error en la sincronización", "danger");
+        }
+    });
+
+    document.getElementById("addEspecieForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const payload = {
+            nombre_cientifico: document.getElementById("nombre_cientifico").value,
+            nombre_comun: document.getElementById("nombre_comun").value,
+            reino: document.getElementById("reino").value,
+            categoria_ods: document.getElementById("categoria_ods").value,
+            descripcion: document.getElementById("descripcion").value,
+            estado_conservacion: document.getElementById("estado_conservacion").value
+        };
+        const res = await fetch("/add_especie/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (data.success) showAlert("Especie agregada correctamente", "success");
+        else showAlert(data.error || "Error al agregar especie", "danger");
+        e.target.reset();
+    });
+
+    fetchSpecies();
+});
+</script>
+{% endblock %}

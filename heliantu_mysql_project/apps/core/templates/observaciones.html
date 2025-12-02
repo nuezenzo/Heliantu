@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Observaciones - HelianTu{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="text-center mb-4">
+    <h1 class="fw-bold text-success">🌱 Observaciones de Especies</h1>
+    <p class="text-muted">Listado de especies registradas por usuarios o sincronizadas desde iNaturalist.</p>
+    <hr class="w-50 mx-auto">
+  </div>
+
+  {% if especie %}
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      {% for e in especies %}
+      <div class="col">
+        <div class="card h-100 shadow-sm border-0 rounded-4">
+          {% if e.foto and e.foto.url %}
+          <img src="{{ e.foto.url }}" class="card-img-top rounded-top-4" alt="{{ e.nombre_cientifico }}">
+          {% else %}
+          <img src="{% static 'img/default-plant.jpg' %}" class="card-img-top rounded-top-4" alt="Sin imagen">
+          {% endif %}
+          <div class="card-body">
+            <h5 class="card-title text-success">{{ e.nombre_cientifico }}</h5>
+            {% if e.nombre_comun %}
+              <h6 class="text-muted fst-italic">{{ e.nombre_comun }}</h6>
+            {% endif %}
+            <p class="card-text small mt-2">
+              <strong>Reino:</strong> {{ e.reino|default:"-" }}<br>
+              <strong>Categoría ODS:</strong> {{ e.categoria_ods|default:"-" }}<br>
+              <strong>Estado de conservación:</strong> {{ e.estado_conservacion|default:"-" }}
+            </p>
+            {% if e.descripcion %}
+              <p class="card-text text-secondary small">{{ e.descripcion }}</p>
+            {% endif %}
+          </div>
+          <div class="card-footer bg-transparent border-0 text-end">
+            <span class="badge text-bg-light">{{ e.nombre_cientifico }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info text-center mt-5 rounded-4 shadow-sm">
+      🌾 No se han registrado especies todavía. <br>
+      ¡Agrega una nueva desde la sección <a href="{% url 'especies' %}">Especies</a>!
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

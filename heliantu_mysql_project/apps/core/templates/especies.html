@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #f8f9fa;
+        margin: 0;
+        padding: 0;
+    }
+
+    h1 {
+        text-align: center;
+        color: #2c3e50;
+        margin-top: 30px;
+    }
+
+    .form-container {
+        max-width: 600px;
+        margin: 30px auto;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    .form-container input,
+    .form-container textarea,
+    .form-container button {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .container {
+        max-width: 1100px;
+        margin: 40px auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+        padding: 0 20px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        overflow: hidden;
+        transition: transform 0.2s;
+    }
+
+    .card:hover {
+        transform: translateY(-4px);
+    }
+
+    .card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        background: #ddd;
+    }
+
+    .card-body {
+        padding: 15px;
+    }
+
+    .card h3 {
+        font-size: 1.1rem;
+        margin: 5px 0;
+        color: #2c3e50;
+    }
+
+    .card p {
+        font-size: 0.9rem;
+        margin: 3px 0;
+        color: #555;
+    }
+
+    .no-data {
+        text-align: center;
+        color: #888;
+        margin-top: 50px;
+    }
+</style>
+
+<h1>🌿 Agregar y Observar Especies</h1>
+
+<div class="form-container">
+    <h3 class="text-center">Agregar Especie</h3>
+    <form id="addEspecieForm" enctype="multipart/form-data">
+        <input type="text" id="nombre_cientifico" placeholder="Nombre Científico" required>
+        <input type="text" id="nombre_comun" placeholder="Nombre Común">
+        <input type="text" id="reino" placeholder="Reino">
+        <input type="text" id="categoria_ods" value="Nativa">
+        <textarea id="descripcion" placeholder="Descripción"></textarea>
+        <input type="text" id="estado_conservacion" placeholder="Estado de Conservación">
+        <input type="file" id="foto" accept="image/*">
+        <button type="submit">Agregar Especie</button>
+    </form>
+</div>
+
+<div id="alertBox" class="alert d-none" style="max-width:600px;margin:20px auto;text-align:center;"></div>
+
+<h1 style="margin-top:50px;">🌱 Observaciones de Especies</h1>
+<div id="results" class="container">
+    <!-- Aquí se renderizarán las especies con JS -->
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const resultsContainer = document.getElementById("results");
+    const alertBox = document.getElementById("alertBox");
+
+    function showAlert(msg, type="success") {
+        alertBox.className = `alert alert-${type}`;
+        alertBox.textContent = msg;
+        alertBox.classList.remove("d-none");
+        setTimeout(() => alertBox.classList.add("d-none"), 4000);
+    }
+
+    function renderSpecies(species) {
+        resultsContainer.innerHTML = "";
+        if (!species.length) {
+            resultsContainer.innerHTML = "<p class='no-data'>No se encontraron especies 🌱</p>";
+            return;
+        }
+        species.forEach(s => {
+            const card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `
+                <img src="${s.foto || 'https://via.placeholder.com/300x180?text=Sin+Imagen'}" alt="${s.nombre_cientifico}">
+                <div class="card-body">
+                    <h3>${s.nombre_cientifico}</h3>
+                    <p><strong>Nombre común:</strong> ${s.nombre_comun || "No definido"}</p>
+                    <p><strong>Reino:</strong> ${s.reino || "Desconocido"}</p>
+                    <p><strong>ODS:</strong> ${s.categoria_ods || "-"}</p>
+                    <p><strong>Estado:</strong> ${s.estado_conservacion || "-"}</p>
+                </div>`;
+            resultsContainer.appendChild(card);
+        });
+    }
+
+    async function fetchSpecies() {
+        try {
+            const res = await fetch("/taxa/?q=Helianthus");
+            const data = await res.json();
+            renderSpecies(data);
+        } catch (err) {
+            showAlert("Error al cargar especies", "danger");
+        }
+    }
+
+    document.getElementById("addEspecieForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const formData = new FormData();
+        formData.append("nombre_cientifico", document.getElementById("nombre_cientifico").value);
+        formData.append("nombre_comun", document.getElementById("nombre_comun").value);
+        formData.append("reino", document.getElementById("reino").value);
+        formData.append("categoria_ods", document.getElementById("categoria_ods").value);
+        formData.append("descripcion", document.getElementById("descripcion").value);
+        formData.append("estado_conservacion", document.getElementById("estado_conservacion").value);
+        const fotoInput = document.getElementById("foto");
+        if (fotoInput.files.length > 0) formData.append("foto", fotoInput.files[0]);
+
+        const res = await fetch("/add_especie/", { method: "POST", body: formData });
+        const data = await res.json();
+        if (data.success) {
+            showAlert("Especie agregada correctamente", "success");
+            fetchSpecies();
+        } else showAlert(data.error || "Error al agregar especie", "danger");
+
+        e.target.reset();
+    });
+
+    fetchSpecies();
+});
+</script>
+{% endblock %}

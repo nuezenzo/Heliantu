@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Registro{% endblock %}
+
+{% block content %}
+<h2>Crear cuenta</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label>Nombre de usuario</label>
+        <input type="text" name="username" class="form-control" placeholder="Ingrese nombre de usuario" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Correo electrónico</label>
+        <input type="email" name="email" class="form-control" placeholder="Ingrese correo" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Contraseña</label>
+        <input type="password" name="password1" class="form-control" placeholder="Ingrese contraseña" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Repetir contraseña</label>
+        <input type="password" name="password2" class="form-control" placeholder="Repita la contraseña" required>
+    </div>
+
+    <button type="submit" class="btn btn-success">Registrarse</button>
+
+    {% if messages %}
+        <ul class="mt-3">
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</form>
+
+{% endblock %}

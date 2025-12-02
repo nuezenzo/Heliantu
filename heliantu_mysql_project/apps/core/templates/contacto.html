@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Contacto | HelianTu{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3">Contacto</h2>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label for="nombre" class="form-label">Nombre</label>
+      <input id="nombre" name="nombre" type="text" class="form-control" placeholder="Tu nombre" required>
+    </div>
+
+    <div class="mb-3">
+      <label for="email" class="form-label">Correo</label>
+      <input id="email" name="email" type="email" class="form-control" placeholder="tu@correo.com" required>
+    </div>
+
+    <div class="mb-3">
+      <label for="mensaje" class="form-label">Mensaje</label>
+      <textarea id="mensaje" name="mensaje" class="form-control" rows="5" placeholder="Escribe tu mensaje..." required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">Enviar</button>
+  </form>
+</div>
+{% endblock %}

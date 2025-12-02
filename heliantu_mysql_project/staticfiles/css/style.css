@@ -1,0 +1,126 @@
+/* ===============================
+   HelianTu - Estilo general
+   =============================== */
+
+/* Reset base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Roboto, sans-serif;
+}
+
+/* Fondo general */
+body {
+  background-color: #f4f7f5;
+  color: #2e2e2e;
+  line-height: 1.6;
+}
+
+/* Navbar */
+nav {
+  background-color: #166534; /* verde oscuro */
+  color: #fff;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+nav a {
+  color: #ffffff;
+  text-decoration: none;
+  margin-left: 1rem;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+nav a:hover {
+  color: #a7f3d0;
+}
+
+/* Contenedor principal */
+.container {
+  width: 90%;
+  max-width: 1000px;
+  margin: 2rem auto;
+  background: #fff;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Títulos */
+h1, h2, h3 {
+  color: #14532d;
+  margin-bottom: 1rem;
+}
+
+/* Botones */
+button, .btn {
+  background-color: #22c55e;
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover, .btn:hover {
+  background-color: #15803d;
+}
+
+/* Tablas */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+th, td {
+  border: 1px solid #e2e8f0;
+  padding: 0.8rem;
+  text-align: left;
+}
+
+th {
+  background-color: #dcfce7;
+  color: #14532d;
+}
+
+tr:nth-child(even) {
+  background-color: #f9fafb;
+}
+
+/* Tarjetas (para mostrar especies) */
+.card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.card img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.card h3 {
+  margin-top: 0.5rem;
+  color: #166534;
+}
+
+.card p {
+  color: #374151;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 1rem;
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin-top: 2rem;
+}

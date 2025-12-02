@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-success">🌎 Ecosistemas registrados</h2>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <!-- Formulario -->
+    <form method="POST" enctype="multipart/form-data" class="card p-4 mb-4 shadow-sm">
+        {% csrf_token %}
+        <h5 class="mb-3 text-primary">Agregar nuevo ecosistema</h5>
+
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input type="text" name="nombre" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            <textarea name="descripcion" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Tipo</label>
+            <select name="tipo" class="form-select" required>
+                <option value="">Seleccione...</option>
+                <option value="Terrestre">Terrestre</option>
+                <option value="Marino">Marino</option>
+                <option value="Acuifero">Acuífero</option>
+                <option value="Mixto">Mixto</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Región</label>
+            <input type="text" name="region" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Foto del ecosistema</label>
+            <input type="file" name="foto" class="form-control" accept="image/*">
+        </div>
+
+        <button type="submit" class="btn btn-success">Guardar ecosistema</button>
+    </form>
+
+    <!-- Listado -->
+    <div class="row">
+        {% for eco in ecosistemas %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm">
+                    {% if eco.foto %}
+                        <img src="{{ eco.foto.url }}" class="card-img-top" alt="{{ eco.nombre }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/400x200?text=Sin+Imagen" class="card-img-top" alt="Sin imagen">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title text-success">{{ eco.nombre }}</h5>
+                        <p class="card-text">{{ eco.descripcion|truncatewords:20 }}</p>
+                        <p><strong>Tipo:</strong> {{ eco.tipo }}</p>
+                        <p><strong>Región:</strong> {{ eco.region }}</p>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted">No hay ecosistemas registrados aún.</p>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
