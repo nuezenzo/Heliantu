@@ -14,6 +14,16 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import render
+from django.shortcuts import render
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.parsers import FormParser, MultiPartParser, JSONParser
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
+
+from .models import Especie
+
 # ==============================
 # Vistas HTML
 # ==============================
@@ -76,9 +86,8 @@ def ecosistemas_view(request):
     return render(request, 'ecosistemas.html', {'ecosistemas': ecosistemas})
 
 def observaciones(request):
-    especies = Especie.objects.all().order_by('-nombre_cientifico')
-    return render(request, 'observaciones.html', {'especies': especies})
-
+    especies = Especie.objects.all()
+    return render(request, "observaciones.html", {"especies": especies})
 
 def acerca(request):
     return render(request, 'acerca.html')
@@ -147,41 +156,44 @@ def panel_view(request):
 @method_decorator(csrf_exempt, name='dispatch')
 @method_decorator(csrf_exempt, name='dispatch')
 class AddEspecieView(APIView):
+    parser_classes = [
+        FormParser,
+        MultiPartParser,
+        JSONParser
+    ]
+
     def post(self, request, *args, **kwargs):
         try:
-            # Intenta obtener datos JSON o formulario
-            data = request.data if hasattr(request, 'data') else json.loads(request.body)
+            data = request.data
 
             nombre_cientifico = data.get('nombre_cientifico')
             if not nombre_cientifico:
-                return Response({'error': 'El nombre científico es obligatorio'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'error': 'El nombre científico es obligatorio'}, status=400)
 
-            # Evita duplicados
             if Especie.objects.filter(nombre_cientifico=nombre_cientifico).exists():
-                return Response({'error': 'La especie ya existe'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({'error': 'La especie ya existe'}, status=400)
 
-            # Crea la especie
-            especie = Especie.objects.create(
+            foto_file = request.FILES.get("foto")
+
+            especie = Especie(
                 nombre_cientifico=nombre_cientifico,
-                nombre_comun=data.get('nombre_comun', ''),
-                reino=data.get('reino', ''),
-                categoria_ods=data.get('categoria_ods', 'Nativa'),
-                descripcion=data.get('descripcion', ''),
-                estado_conservacion=data.get('estado_conservacion', None)
+                nombre_comun=data.get("nombre_comun", ""),
+                reino=data.get("reino", ""),
+                categoria_ods=data.get("categoria_ods", "Nativa"),
+                descripcion=data.get("descripcion", ""),
+                estado_conservacion=data.get("estado_conservacion", None),
+                foto=foto_file  # se guarda en /media/fotos_especies/
             )
-
-            especie.save()  # <-- asegura que se guarde en la base
-            print(f"✅ Especie creada: {especie.nombre_cientifico}")
+            especie.save()
 
             return Response({
                 'success': True,
-                'message': f"Especie '{especie.nombre_cientifico}' registrada correctamente."
-            }, status=status.HTTP_201_CREATED)
+                'message': f"Especie '{nombre_cientifico}' registrada correctamente.",
+                'foto_url': especie.foto.url if especie.foto else None
+            }, status=201)
 
         except Exception as e:
-            print(f"❌ Error al agregar especie: {e}")
-            return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
+            return Response({'error': str(e)}, status=500)
 
 
 

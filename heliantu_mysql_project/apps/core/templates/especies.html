@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block content %}
+
 <style>
     body {
         font-family: 'Segoe UI', sans-serif;
@@ -85,7 +87,10 @@
 
 <div class="form-container">
     <h3 class="text-center">Agregar Especie</h3>
-    <form id="addEspecieForm" enctype="multipart/form-data">
+
+    <!-- FORMULARIO CON TOKEN CSRF -->
+    <form id="addEspecieForm" enctype="multipart/form-data" method="post">
+        {% csrf_token %}
         <input type="text" id="nombre_cientifico" placeholder="Nombre Científico" required>
         <input type="text" id="nombre_comun" placeholder="Nombre Común">
         <input type="text" id="reino" placeholder="Reino">
@@ -93,7 +98,7 @@
         <textarea id="descripcion" placeholder="Descripción"></textarea>
         <input type="text" id="estado_conservacion" placeholder="Estado de Conservación">
         <input type="file" id="foto" accept="image/*">
-        <button type="submit">Agregar Especie</button>
+        <button type="submit" class="btn btn-success">Agregar Especie</button>
     </form>
 </div>
 
@@ -101,13 +106,19 @@
 
 <h1 style="margin-top:50px;">🌱 Observaciones de Especies</h1>
 <div id="results" class="container">
-    <!-- Aquí se renderizarán las especies con JS -->
+    <!-- Render dinámico -->
 </div>
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+
     const resultsContainer = document.getElementById("results");
     const alertBox = document.getElementById("alertBox");
+
+    // CSRF TOKEN PARA FETCH
+    function getCSRFToken() {
+        return document.querySelector("[name=csrfmiddlewaretoken]").value;
+    }
 
     function showAlert(msg, type="success") {
         alertBox.className = `alert alert-${type}`;
@@ -122,11 +133,12 @@ document.addEventListener("DOMContentLoaded", () => {
             resultsContainer.innerHTML = "<p class='no-data'>No se encontraron especies 🌱</p>";
             return;
         }
+
         species.forEach(s => {
             const card = document.createElement("div");
             card.className = "card";
             card.innerHTML = `
-                <img src="${s.foto || 'https://via.placeholder.com/300x180?text=Sin+Imagen'}" alt="${s.nombre_cientifico}">
+                <img src="${s.foto || '{% static "img/default-plant.jpg" %}'}" alt="${s.nombre_cientifico}">
                 <div class="card-body">
                     <h3>${s.nombre_cientifico}</h3>
                     <p><strong>Nombre común:</strong> ${s.nombre_comun || "No definido"}</p>
@@ -150,6 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("addEspecieForm").addEventListener("submit", async e => {
         e.preventDefault();
+
         const formData = new FormData();
         formData.append("nombre_cientifico", document.getElementById("nombre_cientifico").value);
         formData.append("nombre_comun", document.getElementById("nombre_comun").value);
@@ -157,20 +170,33 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("categoria_ods", document.getElementById("categoria_ods").value);
         formData.append("descripcion", document.getElementById("descripcion").value);
         formData.append("estado_conservacion", document.getElementById("estado_conservacion").value);
-        const fotoInput = document.getElementById("foto");
-        if (fotoInput.files.length > 0) formData.append("foto", fotoInput.files[0]);
 
-        const res = await fetch("/add_especie/", { method: "POST", body: formData });
+        const fotoInput = document.getElementById("foto");
+        if (fotoInput.files.length > 0) {
+            formData.append("foto", fotoInput.files[0]);
+        }
+
+        const res = await fetch("/add_especie/", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": getCSRFToken()
+            },
+            body: formData
+        });
+
         const data = await res.json();
+
         if (data.success) {
             showAlert("Especie agregada correctamente", "success");
             fetchSpecies();
-        } else showAlert(data.error || "Error al agregar especie", "danger");
-
-        e.target.reset();
+            e.target.reset();
+        } else {
+            showAlert(data.error || "Error al agregar especie", "danger");
+        }
     });
 
     fetchSpecies();
 });
 </script>
+
 {% endblock %}

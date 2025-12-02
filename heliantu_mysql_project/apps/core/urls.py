@@ -1,6 +1,7 @@
 from django.urls import path
-from . import views  # 👈 ESTA LÍNEA ES LA QUE FALTABA
-
+from . import views  
+from django.conf import settings
+from django.conf.urls.static import static
 urlpatterns = [
    
     path('admin-panel/', views.admin_dashboard, name='admin_dashboard'),
@@ -21,3 +22,7 @@ urlpatterns = [
     path('sync/', views.InaturalistSyncView.as_view(), name='sync'),
     path('add_especie/', views.AddEspecieView.as_view(), name='add_especie'),
 ]
+from django.conf import settings
+from django.conf.urls.static import static
+if settings.DEBUG:
+     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -20,10 +20,12 @@ class Especie(models.Model):
     categoria_ods = models.CharField(max_length=50, default='Nativa')
     descripcion = models.TextField(blank=True)
     estado_conservacion = models.CharField(max_length=50, blank=True, null=True)
-    foto = models.ImageField(upload_to='especies/', null=True, blank=True)
+
+    # AHORA ImageField real
+    foto = models.ImageField(upload_to='fotos_especies/', blank=True, null=True)
 
     class Meta:
-        db_table = 'especies'  
+        db_table = 'especies'
         managed = False
 class Ecosistema(models.Model):
     ecosistema_id = models.AutoField(primary_key=True)
